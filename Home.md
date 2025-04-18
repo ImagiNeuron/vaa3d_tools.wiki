@@ -2,7 +2,7 @@
 ## Introduction
 Welcome to the Machine Intelligence for Neuron Detection (MIND) Wiki!
 
-MIND is a platform built with the aim of facilitating deep learning pipelines to automatically segment neuron somas in large scale images of the brain. Its capabilities and how to use them are clearly documented in this wiki. They include the following functions, accessible as a Vaa3D plugin. All functions are run on an open Vaa3D image, either loaded directly from a 3D tiff, or from a TeraFly image. Documentation on how to use TerraConverter to setup TeraFly can be found [here]()
+MIND is a platform built with the aim of facilitating deep learning pipelines to automatically segment neuron somas in large scale images of the brain. Its capabilities and how to use them are clearly documented in this wiki. They include the following functions, accessible as a Vaa3D plugin. All functions are run on an open Vaa3D image, either loaded directly from a 3D tiff, or from a TeraFly image. Documentation on how to use TerraConverter to setup TeraFly can be found [here](https://github.com/ImagiNeuron/vaa3d_tools/wiki/Setting-Up-TeraFly)
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/d4b49961-7d0e-4c23-bc40-cdb00b44b167" alt="image">
