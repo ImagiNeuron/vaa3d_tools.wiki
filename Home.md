@@ -24,7 +24,7 @@ A brief summary of each of the functions are described below:
 
 ## Functions
 
-We can now describe how to run each of the plugin functions in detail, including any necessary preprocessing steps, inputs, and where outputs of each function are saved to. 
+We can now describe how to run each of the plugin functions in detail, including any necessary preprocessing steps, inputs, and where outputs of each function are saved to. This documentation was created with the help of generative AI. 
 
 ### Isotropic Correction
 
