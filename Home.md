@@ -14,13 +14,13 @@ MIND is a platform built with the aim of facilitating deep learning pipelines to
 A brief summary of each of the functions are described below:
 
 1. `Isotropic Correction` - adjust the 3D view of images for the true dimensions of a voxel based on the microscopy technique.
-2. `Soma Segmentation` - automatically segments neuron somas that have been bounded within spheres around their center of mass with Vaa3D markers. Ouputs a visualization of the segmentation, as well as the binary segmentation file, and a probability model of Neuron Soma sphape obtained through Principal Component Analysis (PCA) on the binary segmentation of somas. The PCA results are also output in a csv file.
+2. `Soma Segmentation` - automatically segments neuron somas that have been bounded within spheres around their center of mass with Vaa3D markers. Ouputs a visualization of the segmentation, as well as the binary segmentation file, and a probability model of Neuron Soma shape obtained through Principal Component Analysis (PCA) on the binary segmentation of somas. The PCA results are also output in a csv file.
 3. `PC Analysis` - Intensity Weighted Principal Component Analysis on the original image based on the spherical volume captured by the Vaa3D markers. Results are output in a csv file.
-4. `Visualize PCA` - Visualize the results of PCA from the `Soma Segmentation` Function in 3D. The longest PC is shown in green, the second longest in red, and the shortest in cyan.
+4. `Visualize PCA` - Visualize the results of PCA from the `Soma Segmentation` function in 3D with accurate lengths for each soma. The longest PC is shown in green, the second longest in red, and the shortest in cyan. This function also supports visualizing the results of the `PC Analysis` function, but the lengths of the PCs have no meaning.
 5. `Visualize Probability Model` - Visualize the probability model output by the Soma Segmenation function in 2D or 3D, as a heatmap with a legend.
 6. `Probability Model Legend` - View only the legend of the probability model.
 7. `Create Background` - Create a synthetic background for somas based on analysing an open image. Gives access to the synthetic background without having to put somas in it.
-8. `Simulate Somas` - Must be run after the `Soma Segmentation` function. Generates sythnetic somas in a sythetic background, along with a corresponding binary segmentatoin. Outputs these as images, along with a csv file containing their PCA results, a marker file locating sythetic somas, an a visualization of the simulation results.
+8. `Simulate Somas` - Must be run after the `Soma Segmentation` function. Generates sythnetic somas in a synthetic background, along with a corresponding binary segmentation. Outputs these as images, along with a csv file containing their PCA results, a marker file locating synthetic somas, and a visualization of the simulation results.
 
 ## Functions
 
@@ -29,14 +29,16 @@ We can now describe how to run each of the plugin functions in detail, including
 ### Isotropic Correction
 
 **Purpose:**
-Adjusts the scaling factors used by Vaa3D's 3D viewer to display the image with the correct aspect ratio, accounting for anisotropic voxel sizes common in microscopy. This *does not* resample or change the image data itself, only the way it is viewed.
+Adjusts the scaling factors used by Vaa3D's 3D viewer to display the image with the correct aspect ratio, accounting for anisotropic voxel sizes common in microscopy. This *does not* resample or change the image data itself, only the way it is viewed. It does affect calculations that use voxel dimensions to get results.
 
 **How to Use:**
 1.  Open the image you want to view in Vaa3D.
 2.  Navigate to the Vaa3D menu: `Plugins` -> `MIND` -> `Isotropic Correction`.
 3.  A dialog box titled "Enter Resolutions" will appear.
 
-    ![image](isotropic_dialog_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/538191dd-74f8-464d-90e3-af9b355f47b4" width="300"/>
+</p>
 
 4.  Enter the physical size of a single voxel in micrometers (µm) along the X, Y, and Z axes. These values depend on your microscope's objective, camera pixel size, and Z-step interval.
 5.  Click `OK`.
@@ -58,36 +60,35 @@ Segments neuron somas based on user-placed markers (landmarks) using a 3D region
 
 **Prerequisites:**
 * An image (3D TIFF or TeraFly) opened in Vaa3D.
-* Vaa3D landmarks placed near the center of the somas you wish to segment.
-    * Using **spherical landmarks** is recommended, as the radius is used for:
-        * The `Local Otsu` segmentation mode.
-        * The `Marker Constraint` option during region growing.
+* Vaa3D landmarks placed to envelope each labelled soma with a sphere around its center of mass.
 
 **How to Use:**
 1.  Load your image in Vaa3D.
-2.  Place landmarks on the somas. Adjust the radius of each landmark sphere appropriately if using Local Otsu or Marker Constraint.
+2.  Place landmarks on the somas. Adjust the radius of each landmark sphere appropriately if using Local Otsu or Marker Constraint. The radius can be permanently adjusted by going to `File` -> `Adjust Preferences` -> `Default Marker Size`.
 3.  Navigate to the Vaa3D menu: `Plugins` -> `MIND` -> `Soma Segmentation`.
 4.  A dialog box titled "Soma Segmentation" appears. Configure the parameters:
 
-    ![image](soma_segmentation_dialog_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/227e1735-9737-4653-aaab-a949eb596375" width="500"/>
+</p>
 
-    * **Color channel:** Select the image channel containing the soma signal.
-    * **Exemplar definition:**
-        * `Max movement from mass center`: Maximum allowed squared Euclidean distance (pixels²) the region's center of mass can move from its position in the previous iteration during iterative thresholding. Default: 4 (i.e., 2 pixels).
-        * `Max movement from marker position`: Maximum allowed squared Euclidean distance (pixels²) the region's final center of mass can be from the original user-placed marker. Default: 16 (i.e., 4 pixels).
-    * **Geometry stat:** (Primarily affects validation heuristics for initial segmentation)
-        * `Shape`: Assume `sphere-like` (default) or `cube-like` for internal PCA shape checks.
-        * `Max anisotropic deviation`: Tolerance for shape deviation checks (Default: 1).
-        * `Min/Max region size vs. exemplar ratio`: Lower and upper bounds for the segmented region size relative to an internal estimate (Default: 0.1 and 20).
-    * **Segmentation Preferences:**
-        * `Segmentation Mode`: Choose the thresholding method:
-            * `Local Otsu` (Default): Calculates Otsu threshold within a cubic region defined by the marker's radius around each landmark.
-            * `Global Otsu`: Calculates a single Otsu threshold based on the entire image's histogram.
-            * `Iterative Threshold`: Starts region growing from the marker's intensity and lowers the threshold iteratively until movement constraints are violated.
-        * `Manual Thresholding`: (Checkbox, default off) If checked, ignores the selected `Segmentation Mode` and instead reads the threshold from the comment field of each landmark (requires comments in the format `threshold:VALUE`, e.g., `threshold:50`).
-        * `Median Filtering`: (Checkbox, default on) Apply 3D median filtering as a preprocessing step to the selected channel before segmentation.
-        * `Median Filtering Radius (Voxels)`: (Enabled if Median Filtering is checked) Sets the radius for the median filter (1-9 voxels, default 1).
-        * `Marker Constraint`: (Checkbox, default on) If checked, region growing is constrained to stay within the sphere defined by the landmark's radius.
+* **Color channel:** Select the image channel containing the soma signal.
+* **Exemplar definition:** (This section can largely be ignored. It configures the out-of-date iterative thresholding algorithm)
+  * `Max movement from mass center`: Maximum allowed squared Euclidean distance (pixels²) the region's center of mass can move from its position in the previous iteration during iterative thresholding. Default: 4 (i.e., 2 pixels).
+  * `Max movement from marker position`: Maximum allowed squared Euclidean distance (pixels²) the region's final center of mass can be from the original user-placed marker. Default: 16 (i.e., 4 pixels).
+* **Geometry stat:** (Primarily affects validation heuristics for initial segmentation)
+  * `Shape`: Assume `sphere-like` (default) or `cube-like` for internal PCA shape checks.
+  * `Max anisotropic deviation`: Tolerance for shape deviation checks (Default: 1).
+  * `Min/Max region size vs. exemplar ratio`: Lower and upper bounds for the segmented region size relative to an internal estimate (Default: 0.1 and 20).
+* **Segmentation Preferences:**
+  * `Segmentation Mode`: Choose the thresholding method:
+    * `Local Otsu` (Default): Calculates Otsu threshold within a cubic region defined by the marker's radius around each landmark.
+    * `Global Otsu`: Calculates a single Otsu threshold based on the entire image's histogram.
+    * `Iterative Threshold`: Starts region growing from the marker's intensity and lowers the threshold iteratively until movement constraints are violated.
+  * `Manual Thresholding`: (Checkbox, default off) If checked, ignores the selected `Segmentation Mode` and instead reads the threshold from the comment field of each landmark (requires comments in the format `threshold:VALUE`, e.g., `threshold:50`).
+  * `Median Filtering`: (Checkbox, default on) Apply 3D median filtering as a preprocessing step to the selected channel before segmentation.
+  * `Median Filtering Radius (Voxels)`: (Enabled if Median Filtering is checked) Sets the radius for the median filter (1–9 voxels, default 1).
+  * `Marker Constraint`: (Checkbox, default on) If checked, region growing is constrained to stay within the sphere defined by the landmark's radius.
 
 5.  Click `Run`.
 
@@ -110,9 +111,12 @@ Segments neuron somas based on user-placed markers (landmarks) using a 3D region
     * Channel 2: Binary segmentation result (segmented somas are white/colored).
     * Channel 3: Gradient image highlighting the boundaries of the binary segmentation.
 
-    ![image](soma_segmentation_output_vis_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/3eda136c-d439-482f-8c33-8e7c41bb9981" width="500"/>
+</p>
 
-* **Files (saved in the same directory as the input image, or a `MIND/[ImageBaseName]/` subdirectory if using TeraFly):**
+
+* **Files (saved in the same directory as the input image, or a `MIND/[ImageBaseName]/` subdirectory if using TeraFly. The MIND directory is created in the same location as the Vaa3D executable):**
     * `[ImageName]_binary_segmentation.tif`: A 3D TIFF image containing the final binary segmentation mask (soma=255, background=0).
     * `[ImageName]_probability_model.bin`: A binary file storing the dimensions (X, Y, Z) and the 3D `double` array representing the probability model (average of aligned/rotated binary somas).
     * `[ImageName]_pca_binary_segmentation.csv`: A CSV file detailing the PCA results for each successfully segmented soma's **binary mask**. Includes eigenvalues, eigenvectors, calculated center of mass, original marker coordinates, and radius.
@@ -177,7 +181,10 @@ Loads PCA results from a `.csv` file (generated by either "Soma Segmentation" or
     * **Red Line:** Second longest principal component (associated with `eigenvalue2`).
     * **Cyan Line:** Shortest principal component (associated with `eigenvalue3`).
 
-    ![image](visualize_pca_output_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/b69405c3-d3bf-48e8-ad08-bc09cbabde80" width="500"/>
+</p>
+
 
 ---
 
@@ -209,7 +216,9 @@ Loads and visualizes the 3D soma shape probability model (`.bin` file) generated
 * **Visualization:** A new Vaa3D window displaying the 3D probability model as a volumetric heatmap using the Inferno colormap. Regions with higher probability (more consistently part of aligned/averaged somas) will appear brighter/yellower.
 * **Legend:** A separate dialog window showing the Inferno colormap legend (see next section).
 
-    ![image](visualize_prob_model_output_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/126a8558-b38a-4197-918f-dc6e2235efa2" width="500"/>
+</p>
 
 ---
 
@@ -230,7 +239,10 @@ Displays the Inferno colormap legend corresponding to the probability values sho
 **Outputs:**
 * **Legend Window:** A dialog window showing the Inferno colormap bar and corresponding probability values.
 
-    ![image](prob_model_legend_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/593d6088-1fa9-4b10-8311-7dec156c0a00" width="500"/>
+</p>
+
 
 ---
 
@@ -264,7 +276,10 @@ Generates a synthetic background image with statistical properties mimicking the
 * **Visualization:** A new Vaa3D window opens, displaying the generated synthetic background image. The window title will be `[OriginalImageName]_background`.
 * **Files:** No files are saved directly by this menu function. (The underlying generation logic is used by "Simulate Somas").
 
-    ![image](create_background_output_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/2e3ac281-12be-4e2a-821a-a4d2fcf0782a" width="500"/>
+</p>
+
 
 ---
 
@@ -287,9 +302,11 @@ Generates a synthetic dataset consisting of realistically shaped and textured so
 3.  Navigate to the Vaa3D menu: `Plugins` -> `MIND` -> `Simulate Somas`.
 4.  An input dialog appears asking, "Enter the number of synthetic somas to generate:".
 
-    ![image](simulate_somas_dialog_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/8d96fadc-9890-4f51-b2d9-3c87799e3ebb" width="500"/>
+</p>
 
-5.  Enter the desired number (e.g., 20) and click `OK`.
+5.  Enter the desired number (e.g., 50) and click `OK`.
 
 **Process:**
 1.  Loads the prerequisite binary segmentation (`.tif`) and PCA results (`.csv`).
@@ -321,19 +338,19 @@ Generates a synthetic dataset consisting of realistically shaped and textured so
     * Channel 2: Simulated binary segmentation (`simulated_segmentation.tif`).
     * Channel 3: Gradient image highlighting the boundaries from the binary segmentation.
 
-    ![image](simulate_somas_output_vis_placeholder.png)
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/1bea2b98-1d63-4b16-9d3a-53ef259a8b2e" width="500"/>
+</p>
 
 ---
 
 ## About
 
-This plugin provides tools for segmenting and analyzing neuron somas in 3D microscopy images. Key features include:
+This project was primarily developed by ImagiNeuron, a group of 4 McGill University students.
 
-* Isotropic view correction.
-* Soma segmentation using region growing with Local Otsu, Global Otsu, or Iterative Thresholding, seeded by landmarks.
-* PCA-based analysis of segmented soma shapes (binary masks) and original image intensities.
-* Generation of a 3D probability model representing average soma shape.
-* Visualization tools for PCA results and probability models.
-* Generation of synthetic background and soma data for simulation purposes.
+- Shidan Javaheri
+- Siger Ma
+- Athmane Benarous
+- Thibaut Baguette
 
-Developed by ImagiNeuron: Shidan Javaheri, Siger Ma, Athmane Benarous, and Thibaut Baguette (McGill University, 2024-2025). Based on concepts adapted from cellseg_quickfind by Xiang Li (2014).
+ImagiNeuron is deeply greatful for the supervision and expertise of Dr. Amir Shmuel of the Neuro Insitute and McGill, throughout the project. In addition, the project's success would not have been possible without the open source community behind Vaa3D.
