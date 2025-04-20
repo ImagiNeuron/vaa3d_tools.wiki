@@ -25,3 +25,13 @@ You can now press "start" to start the processing. This will take a while, and t
 ![image](https://github.com/user-attachments/assets/cb69a1cd-76d4-45ae-ad16-a11c77b7a91d)
 
 ## TeraFly 
+
+Once you have your processed data, you can view it in TeraFly. Click on Advanced > Big-Image- Data > TeraFly. This will open up the main TeraFly navigation pane. 
+
+Open your dataset by clicking on File > Open TeraFly Image. Here, navigate to the directory you selected in the TeraConverter step, **and select one of the `RES` directories** (which one does not matter, the lowest resolution image will always be loaded). Once you confirm, the image will load in the 3D viewer.
+
+### Navigation
+- Using left-click, you can rotate the image. You can have finer control on the rotation by going into the TeraFly panel, selecting the "Vaa3D controls" tab, and using the rotation controls at the bottom. 
+- Pressing down shift while left-clicking will pan the image. These controls are pretty finicky and seem to only react to mouse movements above a certain speed, so fine controls are difficult. You can, however, have finer controls using the "zoom & shift" tab in the same location as the rotation controls mentioned above.
+- You can crop the image along all three axes by going into the "Vaa3D controls" tab, and using the "Volume cut" section. This is mostly useful to crop along the viewing axis, to reduce noise when viewing a thick cut.
+
