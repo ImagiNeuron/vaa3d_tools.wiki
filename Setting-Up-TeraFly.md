@@ -31,7 +31,17 @@ Once you have your processed data, you can view it in TeraFly. Click on Advanced
 Open your dataset by clicking on File > Open TeraFly Image. Here, navigate to the directory you selected in the TeraConverter step, **and select one of the `RES` directories** (which one does not matter, the lowest resolution image will always be loaded). Once you confirm, the image will load in the 3D viewer.
 
 ### Navigation
+#### Vaa3D controls tab
 - Using left-click, you can rotate the image. You can have finer control on the rotation by going into the TeraFly panel, selecting the "Vaa3D controls" tab, and using the rotation controls at the bottom. 
 - Pressing down shift while left-clicking will pan the image. These controls are pretty finicky and seem to only react to mouse movements above a certain speed, so fine controls are difficult. You can, however, have finer controls using the "zoom & shift" tab in the same location as the rotation controls mentioned above.
 - You can crop the image along all three axes by going into the "Vaa3D controls" tab, and using the "Volume cut" section. This is mostly useful to crop along the viewing axis, to reduce noise when viewing a thick cut.
+- The "Vol colormap" button in the "Vaa3D controls" tab allows you to adjust the color mapping of the different channels of the image.
+
+#### TeraFly controls tab
+- At the top, the drop down allows you to quickly select the desired resolution. The resolution will also change dynamically when you zoom in or zoom out of the image using the mouse wheel on the image.
+- The "Zoom-in/out" section allows you to change how the resolution changing reacts to zoom. Changing these thresholds will change how quickly the resolutions are loaded when zooming in/out
+- The "Volume of interest (VOI)'s coordinates" section allows you to move to neighboring tiles or going to a specific location.
+
+### 2D view
+Whenever an image is loaded in the 3D TeraFly viewer, the corresponding 2D view opens in the background. This allows you to view the same data in 2D if desired, as well as using plugins, which only work on the 2D viewers.
 
