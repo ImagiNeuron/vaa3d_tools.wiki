@@ -120,6 +120,7 @@ Segments neuron somas based on user-placed markers (landmarks) using a 3D region
     * `[ImageName]_binary_segmentation.tif`: A 3D TIFF image containing the final binary segmentation mask (soma=255, background=0).
     * `[ImageName]_probability_model.bin`: A binary file storing the dimensions (X, Y, Z) and the 3D `double` array representing the probability model of aligned soma shapes.
     * `[ImageName]_pca_binary_segmentation.csv`: A CSV file detailing the PCA results for each successfully segmented soma's **binary mask**. Includes eigenvalues, eigenvectors, calculated center of mass, original marker coordinates, and radius.
+    * `[ImageName]_segmentation_summary.txt`: A text file with a summary of global information, parameters, and statistics for the segmentation.
 * **Updated Landmark Comments:** In the original Vaa3D window, the comments for successfully segmented landmarks are updated to `threshold:VALUE`, indicating the final threshold used for that soma.
 
 ---
@@ -342,6 +343,7 @@ Generates a synthetic dataset consisting of realistically shaped and textured so
     * `simulated_segmentation.tif`: The ground truth binary segmentation mask for the synthetic somas.
     * `simulated_landmarks.marker`: A Vaa3D marker file containing the locations and radii of the generated synthetic somas.
     * `pca_simulated_segmentation.csv`: PCA results (eigenvalues, eigenvectors, center of mass) calculated from the **binary shapes** of the generated synthetic somas in `simulated_segmentation.tif`.
+    * `simulation_summary.txt`: A text file with a summary of global information, parameters, and statistics for the simulation.
 * **Visualization:** A new Vaa3D window opens displaying a 3-channel overlay:
     * Channel 1: Simulated intensity image (`simulated_intensity.tif`).
     * Channel 2: Simulated binary segmentation (`simulated_segmentation.tif`).
